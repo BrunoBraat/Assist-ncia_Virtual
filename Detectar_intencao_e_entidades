@@ -1,0 +1,34 @@
+import spacy
+import webbrowser
+import pyttsx3
+
+# Carregar modelo de português
+nlp = spacy.load("pt_core_news_sm")
+
+def interpretar_comando(texto):
+    doc = nlp(texto.lower())
+
+    # Intenções básicas
+    if "youtube" in texto:
+        webbrowser.open("https://www.youtube.com/results?search_query=" + texto.replace("youtube", ""))
+        falar("Abrindo YouTube com sua pesquisa.")
+    elif "wikipedia" in texto:
+        # Extrair entidade principal (ex: nome próprio)
+        entidades = [ent.text for ent in doc.ents]
+        if entidades:
+            pesquisa = entidades[0].replace(" ", "_")
+            url = f"https://pt.wikipedia.org/wiki/{pesquisa}"
+        else:
+            url = "https://pt.wikipedia.org/wiki/"
+        webbrowser.open(url)
+        falar("Abrindo Wikipedia.")
+    elif "farmácia" in texto:
+        webbrowser.open("https://www.google.com/maps/search/farmácia+perto+de+mim/")
+        falar("Mostrando farmácias próximas.")
+    else:
+        falar("Desculpe, não entendi sua intenção.")
+
+def falar(texto):
+    engine = pyttsx3.init()
+    engine.say(texto)
+    engine.runAndWait()
